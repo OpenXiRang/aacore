@@ -1,25 +1,46 @@
 name: aacore
 version: 0.1.0
-spec: '0.3'
+spec: '2.0'
 kind: ip
+layer: L4
 lang: sv
 identity:
   slug: aacore-xirang
   display_name: AArch64 minimal 64-bit core
   category: processor
-  subcategories: [aarch64]
+  subcategories:
+  - aarch64
   maturity: simulated
-  summary: Synthesizable AArch64 (ARMv8-A) minimal 64-bit processor executing MOVZ, ADD, SUB, STR, LDR, and HLT.
+  summary: Synthesizable AArch64 (ARMv8-A) minimal 64-bit processor executing MOVZ,
+    ADD, SUB, STR, LDR, and HLT.
 contract:
   version: 1
-  ctrl: { shape: none, aw: 64, dw: 64 }
+  ctrl:
+    shape: none
+    aw: 64
+    dw: 64
+socket:
+  kind: core
+  tier: A
+  iface: MemManager
+  coherent: false
+test:
+  upstream:
+  - name: verify
+    task: verify
+    timeout: 600
 emit:
 - kind: foreign
   lang: sv
   top: aacore_top
-  rtl: [rtl/aacore_top.sv]
-  clock: { port: clk }
-  reset: { port: rst_n, active: low, sync: false }
+  rtl:
+  - rtl/aacore_top.sv
+  clock:
+    port: clk
+  reset:
+    port: rst_n
+    active: low
+    sync: false
   ports:
   - endpoint: status
     kind: physical
@@ -33,8 +54,6 @@ tasks:
     desc: Run Verilator aarch64 machine-code execution test
     run: bash htest/verify.sh {{out}}
     timeout: 600
-test:
-  upstream:
-  - { name: verify, task: verify, timeout: 600 }
 targets:
-  foreign: { driver: foreign }
+  foreign:
+    driver: foreign
