@@ -54,6 +54,7 @@ int main(int argc, char** argv) {
     auto w64 = [&](uint64_t a, uint64_t d){ if (a>=BASE && a-BASE+8<=SZ) std::memcpy(mem.data()+(a-BASE), &d, 8); };
     VAaIsaPipeline dut;
     dut.clock=0; dut.reset=1; dut.io_resetVec=BASE; dut.io_runEn=0; dut.io_imemRdata=0; dut.io_dmemRdata=0;
+    dut.io_timerIrq=0; dut.io_trapVecIn=0; dut.io_mmuEn=0; dut.io_tlbWrValid=0; dut.io_tlbWrIdx=0; dut.io_tlbWrVpn=0; dut.io_tlbWrPpn=0; dut.io_tlbWrRo=0;
     for(int i=0;i<4;i++){ dut.clock=0; dut.eval(); dut.clock=1; dut.eval(); }
     dut.reset=0; dut.io_runEn=1;
     uint64_t regs[32]={0};
