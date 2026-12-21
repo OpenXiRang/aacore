@@ -303,8 +303,19 @@ module AaIsaPipeline(
   wire        _GEN_1 = io_imemRdata == 32'hD69F03E0;
   wire        isEret = ~(doHalt | _GEN_0) & _GEN_1;
   wire        _GEN_2 = io_imemRdata[31:23] == 9'h1A5;
-  wire [78:0] _wbD_T_1 =
-    {63'h0, io_imemRdata[20:5]} << {73'h0, io_imemRdata[22:21], 4'h0};
+  reg  [63:0] casez_tmp_2;
+  always_comb begin
+    casez (io_imemRdata[22:21])
+      2'b00:
+        casez_tmp_2 = {48'h0, io_imemRdata[20:5]};
+      2'b01:
+        casez_tmp_2 = {32'h0, io_imemRdata[20:5], 16'h0};
+      2'b10:
+        casez_tmp_2 = {16'h0, io_imemRdata[20:5], 32'h0};
+      default:
+        casez_tmp_2 = {io_imemRdata[20:5], 48'h0};
+    endcase
+  end // always_comb
   wire        _GEN_3 = io_imemRdata[31:22] == 10'h244;
   wire        _GEN_4 = io_imemRdata[31:22] == 10'h344;
   wire        _GEN_5 = io_imemRdata[31:21] == 11'h458;
@@ -331,7 +342,7 @@ module AaIsaPipeline(
   wire        wbEn = ~_GEN_16 & (_GEN_12 | ~_GEN_11 & _GEN_14);
   wire [63:0] _GEN_17 =
     _GEN_2
-      ? _wbD_T_1[63:0]
+      ? casez_tmp_2
       : _GEN_3
           ? rnV + {52'h0, io_imemRdata[21:10]}
           : _GEN_4

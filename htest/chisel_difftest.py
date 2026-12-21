@@ -85,11 +85,18 @@ def qemu_regs(elf: Path) -> dict[int, int]:
             for _ in range(40):
                 if Path(sock).exists(): break
                 time.sleep(0.05)
-            time.sleep(0.35)
             s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
             s.connect(sock); s.settimeout(1.0); s.recv(4096)
-            s.sendall(b"info registers\n"); time.sleep(0.15)
-            out = s.recv(16384).decode(errors="replace")
+            out = ""; prev = None
+            for _ in range(30):
+                time.sleep(0.1)
+                s.sendall(b"info registers\n"); time.sleep(0.05)
+                cur = s.recv(16384).decode(errors="replace")
+                if re.search(r"X00=(?!0000000000000000)[0-9a-f]{16}", cur) and cur == prev:
+                    out = cur; break
+                if re.search(r"X00=(?!0000000000000000)[0-9a-f]{16}", cur):
+                    out = cur
+                prev = cur
             s.sendall(b"q\n"); s.close()
         finally:
             p.terminate()

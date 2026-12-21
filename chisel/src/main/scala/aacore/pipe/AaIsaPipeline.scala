@@ -81,7 +81,12 @@ class AaIsaPipeline extends Module {
   .elsewhen(insn === "hD69F03E0".U) { isEret := true.B }                                            // ERET
   .elsewhen(insn(31, 23) === "b110100101".U) {                                                     // MOVZ (64-bit)
     val hw = insn(22, 21); val imm16 = insn(20, 5)
-    wbEn := true.B; wbD := (imm16.asUInt << (hw << 4))(63, 0)
+    wbEn := true.B; wbD := chisel3.util.MuxLookup(hw, 0.U(64.W))(Seq(
+      0.U -> chisel3.util.Cat(0.U(48.W), imm16),
+      1.U -> chisel3.util.Cat(0.U(32.W), imm16, 0.U(16.W)),
+      2.U -> chisel3.util.Cat(0.U(16.W), imm16, 0.U(32.W)),
+      3.U -> chisel3.util.Cat(imm16, 0.U(48.W))
+    ))
   }.elsewhen(insn(31, 22) === "b1001000100".U) { wbEn := true.B; wbD := rnV + insn(21, 10) }       // ADD (imm)
   .elsewhen(insn(31, 22) === "b1101000100".U) { wbEn := true.B; wbD := rnV - insn(21, 10) }        // SUB (imm)
   .elsewhen(insn(31, 21) === "b10001011000".U) { wbEn := true.B; wbD := rnV + rmV }                // ADD (reg)
