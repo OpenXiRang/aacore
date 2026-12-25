@@ -115,7 +115,7 @@ def main() -> int:
         subprocess.run(["aarch64-linux-gnu-objcopy", "-O", "binary", str(t/"p.elf"), str(t/"p.bin")], check=True)
         subprocess.run(["aarch64-linux-gnu-gcc", "-nostdlib", "-T", str(t/"l.ld"), str(t/"q.S"), "-o", str(t/"q.elf")], check=True)
         env = os.environ.copy()
-        env["PATH"] = f"/home/heke/tools/oss-cad-suite/bin:{env['PATH']}"
+        env["PATH"] = f"{Path.home() / 'tools/oss-cad-suite/bin'}:{env['PATH']}" if (Path.home() / "tools/oss-cad-suite/bin").is_dir() else env['PATH']
         subprocess.run(["verilator", "--cc", "--exe", "--build", "-j", "4", "-Wno-fatal",
                         "--Mdir", str(t/"obj"), str(RTL), str(t/"tb.cpp"), "-o", "sim"],
                        env=env, check=True, stdout=subprocess.DEVNULL)
