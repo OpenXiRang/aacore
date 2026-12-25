@@ -40,7 +40,7 @@ class AaCoreChisel(val cfg: AaConfig = AaConfig.armv85a) extends Module {
   val mmu = Module(new AaMmuEl(cfg))
   val ras = Module(new AaRasWatchdog(cfg))
 
-  bpu.io.fetchPc := io.fetchPc; bpu.io.updValid := false.B; bpu.io.updPc := 0.U; bpu.io.updTaken := false.B; bpu.io.updTgt := 0.U
+  bpu.io.fetchPc := io.fetchPc; bpu.io.updValid := io.isBrInd; bpu.io.updPc := io.fetchPc; bpu.io.updTaken := io.isBti; bpu.io.updTgt := io.a
   bpu.io.rasPush := io.isBrInd; bpu.io.rasPop := io.isAut; bpu.io.rasAddr := io.fetchPc + 4.U
   exu.io.start := io.start; exu.io.op := io.op; exu.io.a := io.a; exu.io.b := io.b
   exu.io.ditMode := io.ditMode; exu.io.isAut := io.isAut; exu.io.pacKey := 0.U; exu.io.pacOk := io.pacOk
@@ -64,6 +64,8 @@ object GenAaCore extends App {
     new AaCoreChisel(AaConfig.armv85a),
     firtoolOpts = Array("-disable-all-randomization", "-strip-debug-info", "--lowering-options=disallowLocalVariables,disallowPackedArrays", "-disable-layers=Verification")
   )
-  val clean = sv.linesIterator.filterNot(_.contains("layers-")).mkString("\n") + "\n"
+  val clean = "/* verilator lint_off DECLFILENAME */\n/* verilator lint_off UNUSEDSIGNAL */\n" +
+    sv.linesIterator.filterNot(_.contains("layers-")).mkString("\n") +
+    "\n/* verilator lint_on UNUSEDSIGNAL */\n/* verilator lint_on DECLFILENAME */\n"
   Files.writeString(Paths.get(outDir, "AaCoreChisel.sv"), clean)
 }
