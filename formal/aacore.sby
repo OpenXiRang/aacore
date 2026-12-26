@@ -1,12 +1,16 @@
 [options]
-mode bmc
-depth 12
+mode prove
+
 [engines]
-smtbmc bitwuzla
+abc pdr
+
 [script]
 read -formal -sv AaCoreChisel.sv
+read -formal -sv AaCoreTile.sv
 read -formal -sv aacore_sva.sv
 prep -top aacore_sva
+
 [files]
 ../rtl/AaCoreChisel.sv
+../rtl/AaCoreTile.sv
 aacore_sva.sv
