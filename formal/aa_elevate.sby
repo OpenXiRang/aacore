@@ -1,0 +1,14 @@
+[options]
+mode prove
+
+[engines]
+abc pdr
+
+[script]
+read -formal -sv AaElevateWrap.sv
+read -formal -sv aa_elevate_sva.sv
+prep -top aa_elevate_sva
+
+[files]
+../rtl/AaElevateWrap.sv
+aa_elevate_sva.sv
