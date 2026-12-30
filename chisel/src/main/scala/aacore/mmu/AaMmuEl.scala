@@ -3,7 +3,7 @@ package aacore.mmu
 import chisel3._
 import aacore.cfg.AaConfig
 
-/// EL0/EL1 privilege CSRs, VMSAv8 TLB lookup stub, Generic Timer, and PMU counters.
+/// EL0/EL1 privilege CSRs, VMSAv8 16-entry associative CAM TLB, Generic Timer, and PMU counters.
 class AaMmuEl(cfg: AaConfig) extends Module {
   val io = IO(new Bundle {
     val retireValid = Input(Bool())
